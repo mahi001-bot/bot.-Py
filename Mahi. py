@@ -1,0 +1,40 @@
+const express = require('express');
+const app = express();
+const port = 3000;
+
+// Middleware for simple authentication (demo purpose)
+function auth(req, res, next) {
+  // Demo credentials: user=admin, pass=1234
+  if (req.query.user === 'admin' && req.query.pass === '1234') {
+    next();
+  } else {
+    res.status(401).send('Unauthorized! Please provide correct credentials.');
+  }
+}
+
+app.get('/admin', auth, (req, res) => {
+  res.send(`
+    <h1>My Admin Panel</h1>
+    <ul>
+      <li><a href="/admin/users?user=admin&pass=1234">Users List</a></li>
+      <li><a href="/admin/settings?user=admin&pass=1234">Settings</a></li>
+      <li><a href="/admin/logs?user=admin&pass=1234">View Logs</a></li>
+    </ul>
+  `);
+});
+
+app.get('/admin/users', auth, (req, res) => {
+  res.send('<h2>Users List</h2><p>(Yahan users ki list aa sakti hai)</p>');
+});
+
+app.get('/admin/settings', auth, (req, res) => {
+  res.send('<h2>Settings</h2><p>(Yahan settings dikh sakti hain)</p>');
+});
+
+app.get('/admin/logs', auth, (req, res) => {
+  res.send('<h2>System Logs</h2><p>(Yahan logs dikh sakte hain)</p>');
+});
+
+app.listen(port, () => {
+  console.log(`Admin dashboard running at http://localhost:${port}/admin?user=admin&pass=1234`);
+});
